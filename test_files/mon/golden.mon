@@ -1,0 +1,52 @@
+// ===================================================================
+// golden.mon: The Canonical Mycel Object Notation Reference
+// ===================================================================
+// This file demonstrates the full capabilities of the MON format,
+// including its ergonomic superset of JSON and its powerful data
+// composition features.
+
+{
+    // --- Primitives ---
+    string_literal: "This is a standard string.",
+    integer_literal: 42,
+    float_literal: 3.14159,
+    boolean_true: true,
+    boolean_on: on,
+    boolean_false: false,
+    boolean_off: off,
+    null_value: null,
+
+    // --- Structures ---
+    simple_array: [1, "two", on,], // Trailing comma is valid.
+
+    // --- Anchors & Aliases ---
+    // Define a default configuration object with an anchor.
+    default_config: &defaults {
+        theme: "dark",
+        permissions: ["read"],
+        "complex key": "is supported",
+    },
+
+    // --- Composition & Overrides ---
+    // Build a user configuration by composing and overriding.
+    user_settings: {
+        // Use the spread operator to inherit from the anchored object.
+        ...*defaults,
+
+        // Override an inherited value.
+        theme: "light",
+
+        // Add a new value.
+        username: "Dr. Vance",
+    },
+
+    // An alias can be used directly as a value.
+    guest_permissions: *defaults,
+
+    // --- Imports ---
+    // Import an external MON file to compose data graphs.
+    // The content of '_external_data.mon' will be substituted here.
+    external_data: import("./_external_data.mon"),
+
+    // A final trailing comma is permitted on the root object.
+}

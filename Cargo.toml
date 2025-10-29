@@ -3,9 +3,24 @@ name = "mycelc"
 version = "0.1.0"
 edition = "2024"
 
+[lib]
+path = "src/lib.rs"
+
 [dependencies]
 clap = { version = "4.5.50", features = ["derive"] }
 clap_complete = "4.5.59"
 log = "0.4"
 fern = "0.7"
 chrono = "0.4.42"
+itertools = "0.13.0"
+miette = { version = "7.2.0", features = ["fancy"] }
+thiserror = "1.0.63"
+path-clean = "1.0.1"
+
+[dev-dependencies]
+insta = "1.39.0"
+criterion = { version = "0.5.1", features = ["html_reports"] }
+
+[[bench]]
+name = "lexer_bench"
+harness = false
