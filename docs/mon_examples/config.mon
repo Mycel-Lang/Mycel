@@ -1,0 +1,15 @@
+// --- Good Configuration Example ---
+// Keys are unquoted for readability, and comments explain the purpose of each section.
+{
+    // Server settings
+    server: {
+        host: "127.0.0.1",
+        port: 8080,
+    },
+
+    // Feature flags
+    features: {
+        new_dashboard: on,
+        api_version: 2,
+    },
+}

@@ -1,0 +1,3 @@
+{
+    b: import("circ_a.mon")
+}

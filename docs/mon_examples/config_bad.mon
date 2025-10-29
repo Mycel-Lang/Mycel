@@ -1,0 +1,12 @@
+// --- Bad Configuration Example ---
+// Inconsistent use of quotes and lack of comments make this harder to read and maintain.
+{
+    "server": {
+        "host": "127.0.0.1",
+        "port": 8080
+    },
+    "features": {
+        "new_dashboard": true,
+        "api_version": 2
+    }
+}

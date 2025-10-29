@@ -1,40 +1,41 @@
-
 use clap::Parser;
 use log::error;
-use mycelc::cli::{gather_inputs, setup_logger, Args};
+use mycelc::cli::{Args, gather_inputs, setup_logger};
+use mycelc::mon::resolver::Resolver;
 use std::path::Path;
 use std::process;
 
-fn main() {
+fn main() -> miette::Result<()> {
     let args = Args::parse();
 
-    // initialize logger
     if let Err(e) = setup_logger(args.log_level.into(), Path::new(&args.log_file)) {
         eprintln!("Failed to initialize logger: {:?}", e);
         process::exit(1);
     }
 
-    // Merge inputs from `-i` and bare positional files
     let inputs = gather_inputs(&args);
 
     if inputs.is_empty() {
         error!("No input files provided. Usage examples:");
-        error!("  mycel a.c");
-        error!("  mycel a.c b.c");
-        error!("  mycel -i a.c b.c");
-        error!("  mycel a.c -o build/output");
+        error!("  mycelc a.mon");
+        error!("  mycelc -i a.mon b.mon");
         process::exit(2);
     }
 
-    // For demonstration: print what we'd compile
-    error!("Log level: {}", args.log_level);
-    log::info!("Output path: {:?}", args.out);
-    log::info!("Inputs ({}):", inputs.len());
-    for p in &inputs {
-        log::info!("  - {:?}", p);
-    }
+    for root_file in &inputs {
+        log::info!("Resolving: {:?}", root_file);
 
-    // TODO: call compiler pipeline here (parse -> lower -> codegen -> write to args.out)
-    // For now just a placeholder
-    println!("Would compile {} files into {:?}", inputs.len(), args.out);
+        let mut resolver = Resolver::new();
+        match resolver.resolve(root_file) {
+            Ok(doc) => {
+                println!("Successfully resolved document {:#?} :\n{:#?}", root_file,  doc);
+            }
+            Err(e) => {
+                let report: miette::Report = e.into();
+                eprintln!("{:?}", report);
+                process::exit(1);
+            }
+        }
+    }
+    Ok(())
 }

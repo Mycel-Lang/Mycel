@@ -1,0 +1,14 @@
+// --- Base Configuration ---
+// Defines common defaults and anchors them for reuse.
+{
+    default_db: &db_defaults {
+        adapter: "postgres",
+        host: "localhost",
+        pool_size: 20,
+    },
+
+    default_logging: &log_defaults {
+        level: "info",
+        destination: "/var/log/app.log",
+    },
+}

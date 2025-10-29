@@ -1,0 +1,6 @@
+{
+    "unterminated_string": "hello,
+    "invalid_number": 1.2.3,
+    "unexpected_char": ?,
+    "invalid_spread": ..
+}

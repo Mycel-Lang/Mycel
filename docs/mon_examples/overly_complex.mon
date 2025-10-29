@@ -1,0 +1,19 @@
+// --- Overly Complex Example ---
+// While valid, this file is difficult to reason about due to nested aliases
+// and indirect references.
+{
+    base: &base {
+        a: 1,
+        b: *intermediate_b, // Jumps to another part of the file
+    },
+
+    intermediate_b: &intermediate_b {
+        c: *final_c, // Jumps again
+    },
+
+    final_c: &final_c 100,
+
+    // To understand the structure of `config`, a reader has to trace
+    // multiple jumps. Prefer clarity over excessive cleverness.
+    config: *base,
+}

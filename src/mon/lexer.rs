@@ -1,5 +1,7 @@
+use miette::Diagnostic;
 use std::iter::Peekable;
 use std::str::Chars;
+use thiserror::Error;
 
 /// Represents a region of source code, defined by a start and end byte position.
 #[derive(Debug, PartialEq, Clone, Copy)]
@@ -23,13 +25,19 @@ pub struct Spanned<T> {
 }
 
 /// An error that can occur during the lexing phase.
-#[derive(Debug, PartialEq, Clone, Copy)]
+#[derive(Debug, Error, Diagnostic, PartialEq, Clone, Copy)]
 pub enum LexerError {
     /// A string literal was not properly terminated.
+    #[error("Unterminated string")]
+    #[diagnostic(code(mycelc::mon::lexer::unterminated_string))]
     UnterminatedString,
     /// A number literal was malformed.
+    #[error("Invalid number")]
+    #[diagnostic(code(mycelc::mon::lexer::invalid_number))]
     InvalidNumber,
     /// An unexpected character was encountered.
+    #[error("Unexpected character: {0}")]
+    #[diagnostic(code(mycelc::mon::lexer::unexpected_char))]
     UnexpectedChar(char),
 }
 
@@ -371,13 +379,7 @@ mod tests {
 
     #[test]
     fn lex_comments() {
-        let input = r#"
-        {
-            // This is a comment
-            "key": "value" // another comment
-        }
-        // final comment
-        "#;
+        let input = "\n        {\n            // This is a comment\n            \"key\": \"value\" // another comment\n        }\n        // final comment\n        ";
         let lexer = Lexer::new(input);
         let tokens: Vec<_> = lexer.map(|r| r.map(|s| s.value).map_err(|e| e.value)).collect();
         assert_eq!(

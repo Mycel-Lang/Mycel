@@ -45,8 +45,8 @@
 
     // --- Imports ---
     // Import an external MON file to compose data graphs.
-    // The content of '_external_data.mon' will be substituted here.
-    external_data: import("./_external_data.mon"),
+    // The content of 'resolve_nested.mon' will be substituted here.
+    external_data: import("./resolve_nested.mon"),
 
     // A final trailing comma is permitted on the root object.
 }

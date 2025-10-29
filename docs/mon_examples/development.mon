@@ -1,0 +1,18 @@
+// --- Development Configuration ---
+// Imports the base config and overrides specific values for a development environment.
+{
+    // Import the shared base configuration.
+    base: import("./base.mon"),
+
+    // Define the final development config.
+    development_config: {
+        // Spread the database defaults and override the host.
+        database: {
+            ...*db_defaults, // This alias is resolved from `base.mon`
+            host: "dev-db.internal",
+        },
+
+        // Use the logging defaults as-is.
+        logging: *log_defaults,
+    }
+}

@@ -1,0 +1,18 @@
+// --- Production Configuration ---
+// Imports the base config and overrides values for production.
+{
+    base: import("./base.mon"),
+
+    production_config: {
+        database: {
+            ...*db_defaults,
+            host: "prod-db-1.my-company.com",
+            pool_size: 100, // Increase pool size for production
+        },
+
+        logging: {
+            ...*log_defaults,
+            level: "error", // Log less verbosely in production
+        },
+    }
+}

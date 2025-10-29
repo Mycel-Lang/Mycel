@@ -1,6 +1,8 @@
 use crate::mon::ast::*;
 use crate::mon::lexer::{Lexer, LexerError, Span, Spanned, Token};
+use miette::Diagnostic;
 use std::iter::Peekable;
+use thiserror::Error;
 
 type ParseResult<T> = Result<T, Spanned<ParseError>>;
 
@@ -13,22 +15,29 @@ pub struct Parser<'a> {
 }
 
 /// An error that can occur during the parsing phase.
-#[derive(Debug, PartialEq)]
+#[derive(Debug, Error, Diagnostic, PartialEq)]
 pub enum ParseError {
     /// An error reported by the lexer.
-    LexerError(LexerError),
-    /// An unexpected token was encountered.
-    UnexpectedToken,
-    /// The end of the file was reached unexpectedly.
-    UnexpectedEof,
-    /// A specific token was expected but not found.
-    ExpectedToken(Token<'static>),
-}
+    #[error(transparent)]
+    #[diagnostic(transparent)]
+    Lexer(#[from] LexerError),
 
-impl From<LexerError> for ParseError {
-    fn from(err: LexerError) -> Self {
-        ParseError::LexerError(err)
-    }
+    /// An unexpected token was encountered.
+    #[error("Unexpected token")]
+    #[diagnostic(code(mycelc::mon::parser::unexpected_token))]
+    UnexpectedToken,
+
+    /// The end of the file was reached unexpectedly.
+    #[error("Unexpected end of file")]
+    #[diagnostic(code(mycelc::mon::parser::unexpected_eof))]
+    UnexpectedEof,
+
+    /// A specific token was expected but not found.
+    #[error("Expected {expected}")]
+    #[diagnostic(code(mycelc::mon::parser::expected_token))]
+    ExpectedToken {
+        expected: String,
+    },
 }
 
 impl<'a> Parser<'a> {
@@ -48,7 +57,7 @@ impl<'a> Parser<'a> {
             }
             Some(Err(err)) => Err(Spanned {
                 span: err.span,
-                value: ParseError::LexerError(err.value),
+                value: ParseError::Lexer(err.value),
             }),
             None => Err(Spanned {
                 span: self.current_span,
@@ -57,12 +66,12 @@ impl<'a> Parser<'a> {
         }
     }
 
-    fn peek_token(&mut self) -> ParseResult<&Token<'a>> {
+    fn peek_token(&mut self) -> Result<&Token<'a>, Spanned<ParseError>> {
         match self.lexer.peek() {
             Some(Ok(token)) => Ok(&token.value),
             Some(Err(err)) => Err(Spanned {
                 span: err.span,
-                value: ParseError::LexerError(err.value.clone()), // TODO: Avoid clone
+                value: ParseError::Lexer(err.value.clone()), // TODO: Avoid clone
             }),
             None => Err(Spanned {
                 span: self.current_span,
@@ -78,7 +87,7 @@ impl<'a> Parser<'a> {
         } else {
             Err(Spanned {
                 span: token.span,
-                value: ParseError::ExpectedToken(expected.clone()),
+                value: ParseError::ExpectedToken { expected: format!("{:?}", expected) },
             })
         }
     }
@@ -228,7 +237,7 @@ impl<'a> Parser<'a> {
         let path = if let Token::String(s) = path_token.value {
             s
         } else {
-            return Err(Spanned { span: path_token.span, value: ParseError::ExpectedToken(Token::String(""))});
+            return Err(Spanned { span: path_token.span, value: ParseError::ExpectedToken { expected: "String".to_string() }});
         };
         self.expect_token(&Token::RParen)?;
         Ok(MonValueKind::Import(path))

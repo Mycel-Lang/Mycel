@@ -1,0 +1,4 @@
+{
+    val: "from b",
+    nested: import("resolve_nested.mon")
+}

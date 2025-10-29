@@ -1,0 +1,16 @@
+// --- Alias Shadowing Example ---
+{
+    defaults: &defaults {
+        cache: on,
+        timeout: 500,
+        retries: 3,
+    },
+
+    // In this object, the local `timeout` key will "win".
+    // The `timeout` from the spread alias is silently ignored.
+    // This is valid, but can be a source of confusion.
+    config: {
+        ...*defaults,
+        timeout: 1000, // This value is used, not 500.
+    },
+}

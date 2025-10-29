@@ -1,0 +1,5 @@
+{
+    a: 1,
+    b: import("resolve_a.mon"),
+    c: import("resolve_b.mon"),
+}
